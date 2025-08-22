@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather app</title>
+  <link rel="stylesheet" href="style/styles.css" />
+</head>
+
+<body>
+  <div class="card">
+    <div class="search-bar">
+      <input type="text" placeholder="search a place" id="search-input" />
+      <button id="search-btn">
+        <img src="./images/search.png" alt="search button" />
+      </button>
+    </div>
+    <div id="warning"></div>
+    <div class="weather">
+      <img id='weather-icon' src="images/clouds.png" id="weather-img" />
+      <h1 id="temp">27°C</h1>
+      <h1 id="city">bhopal</h1>
+      <div class="details">
+        <div class="col">
+          <img src="./images/humidity.png" id="humidity-img" />
+          <div>
+            <p id="humidity">50%</p>
+            <p>Humidity</p>
+          </div>
+        </div>
+        <div class="col">
+          <img src="images/wind.png" id="wind-img" />
+          <div>
+            <p id="speed">50 km/h</p>
+            <p>Wind speed</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- https://api.openweathermap.org/data/2.5/weather?q=bhopal&appid=4379441970ecf8a0a81989a51a8895e2 -->
+    <script>
+      const apikeys = "4379441970ecf8a0a81989a51a8895e2";
+      const apiurl = "https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
+
+      const search_input = document.getElementById("search-input");
+      const search_btn = document.getElementById("search-btn");
+      const weather_icon = document.getElementById('weather-icon');
+      const error_div = document.getElementById('warning');
+      async function checkWeather(city) {
+        const response = await fetch(apiurl + city + `&appid=${apikeys}`);
+
+        if (response.status == 400) {
+          console.log(document.getElementById('warning'));
+          error_div.innerHTML = '<h2>please enter a place </h2>';
+        } else if (response.status == 404) {
+          error_div.innerHTML = '<h2>Invalid place </h2>';
+        } else {
+          let data = await response.json();
+
+          document.getElementById('humidity').innerHTML = data.main.humidity + "%";
+          document.getElementById('temp').innerHTML = Math.round(data.main.temp) + "°C";
+          document.getElementById('speed').innerHTML = data.wind.speed + " km/h";
+          document.getElementById('city').innerHTML = data.name;
+
+          if (data.weather[0].main == "Clouds") {
+            weather_icon.src = "images/clouds.png";
+          }
+          else if (data.weather[0].main == "Clear") {
+            weather_icon.src = "images/clear.png";
+          }
+          else if (data.weather[0].main == "Rain") {
+            weather_icon.src = "images/Rain.png";
+          }
+          else if (data.weather[0].main == "Drizzle") {
+            weather_icon.src = "images/drizzle.png";
+          }
+          else if (data.weather[0].main == "Mist") {
+            weather_icon.src = "images/mist.png";
+          } else if (data.weather[0].main == "Snow") {
+            weather_icon.src = "images/snow.png";
+          }
+          document.querySelector('.weather').style.display = 'block';
+          error_div.style.display = 'none';
+        }
+      };
+      search_btn.addEventListener('click', () => {
+        checkWeather(search_input.value);
+      });
+
+    </script>
+</body>
+
+</html>
